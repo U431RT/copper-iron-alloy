@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "#": "minecraft:stick",
-    "$": "minecraft:tripwire_hook",
-    "&": "copper_iron_alloy:steel_gold_ingot",
-    "~": "minecraft:string"
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "$": {
+      "item": "minecraft:tripwire_hook"
+    },
+    "&": {
+      "item": "copper_iron_alloy:steel_gold_ingot"
+    },
+    "~": {
+      "item": "minecraft:string"
+    }
   },
   "pattern": [
     "#&#",

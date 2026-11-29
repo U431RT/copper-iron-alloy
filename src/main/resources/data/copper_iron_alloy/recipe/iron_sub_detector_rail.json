@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:stone_pressure_plate",
-    "R": "minecraft:redstone",
-    "X": "copper_iron_alloy:steel_gold_ingot"
+    "#": {
+      "item": "minecraft:stone_pressure_plate"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "X": {
+      "item": "copper_iron_alloy:steel_gold_ingot"
+    }
   },
   "pattern": [
     "X X",

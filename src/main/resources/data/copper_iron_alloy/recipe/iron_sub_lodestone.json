@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "copper_iron_alloy:steel_gold_ingot",
-    "S": "minecraft:chiseled_stone_bricks"
+    "#": {
+      "item": "copper_iron_alloy:steel_gold_ingot"
+    },
+    "S": {
+      "item": "minecraft:chiseled_stone_bricks"
+    }
   },
   "pattern": [
     "SSS",

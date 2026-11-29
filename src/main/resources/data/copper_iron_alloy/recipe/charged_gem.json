@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": "copper_iron_alloy:diamond_catalyst",
-    "D": "minecraft:diamond",
-    "Q": "minecraft:quartz"
+    "C": {
+      "item": "copper_iron_alloy:diamond_catalyst"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    }
   },
   "pattern": [
     "QCQ",

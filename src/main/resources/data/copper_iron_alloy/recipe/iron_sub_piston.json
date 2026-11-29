@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "#": "minecraft:cobblestone",
-    "R": "minecraft:redstone",
-    "T": "#minecraft:planks",
-    "X": "copper_iron_alloy:steel_gold_ingot"
+    "#": {
+      "item": "minecraft:cobblestone"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "T": {
+      "tag": "minecraft:planks"
+    },
+    "X": {
+      "item": "copper_iron_alloy:steel_gold_ingot"
+    }
   },
   "pattern": [
     "TTT",

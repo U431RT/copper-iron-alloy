@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "#": "copper_iron_alloy:steel_gold_ingot"
+    "#": {
+      "item": "copper_iron_alloy:steel_gold_ingot"
+    }
   },
   "pattern": [
     "##",

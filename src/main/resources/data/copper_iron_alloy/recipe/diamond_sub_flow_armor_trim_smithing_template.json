@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "copper_iron_alloy:white_diamond",
-    "C": "minecraft:breeze_rod",
-    "S": "minecraft:flow_armor_trim_smithing_template"
+    "#": {
+      "item": "copper_iron_alloy:white_diamond"
+    },
+    "C": {
+      "item": "minecraft:breeze_rod"
+    },
+    "S": {
+      "item": "minecraft:flow_armor_trim_smithing_template"
+    }
   },
   "pattern": [
     "#S#",

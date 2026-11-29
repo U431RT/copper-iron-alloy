@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "copper_iron_alloy:white_diamond",
-    "C": "minecraft:cobblestone",
-    "S": "minecraft:coast_armor_trim_smithing_template"
+    "#": {
+      "item": "copper_iron_alloy:white_diamond"
+    },
+    "C": {
+      "item": "minecraft:cobblestone"
+    },
+    "S": {
+      "item": "minecraft:coast_armor_trim_smithing_template"
+    }
   },
   "pattern": [
     "#S#",

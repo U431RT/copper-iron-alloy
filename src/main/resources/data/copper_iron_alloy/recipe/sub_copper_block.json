@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "copper_iron_alloy:iron_copper_alloy_ingot"
+    "#": {
+      "item": "copper_iron_alloy:iron_copper_alloy_ingot"
+    }
   },
   "pattern": [
     "###",

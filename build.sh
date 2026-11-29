@@ -5,7 +5,7 @@ set -euo pipefail
 JDK="${JDK:-C:/Program Files/Java/jdk-21}"
 MC="D:/GAME/Minecraft 1.21.1/.minecraft"
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-VERSION="1.0.1+mc1.21.1"
+VERSION="1.0.2+mc1.21.1"
 JAR_NAME="copper_iron_alloy-${VERSION}.jar"
 
 cd "$ROOT"

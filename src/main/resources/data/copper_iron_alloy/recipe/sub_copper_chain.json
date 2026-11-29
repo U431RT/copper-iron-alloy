@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": "copper_iron_alloy:iron_copper_alloy_ingot",
-    "N": "minecraft:copper_nugget"
+    "I": {
+      "item": "copper_iron_alloy:iron_copper_alloy_ingot"
+    },
+    "N": {
+      "item": "minecraft:copper_ingot"
+    }
   },
   "pattern": [
     "N",

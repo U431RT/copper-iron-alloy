@@ -2,10 +2,21 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:copper_ingot",
-    "minecraft:iron_ingot"
+    {
+      "item": "minecraft:copper_ingot"
+    },
+    {
+      "item": "minecraft:copper_ingot"
+    },
+    {
+      "item": "minecraft:copper_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
   ],
   "result": {
-    "id": "copper_iron_alloy:iron_copper_alloy_ingot"
+    "id": "copper_iron_alloy:iron_copper_alloy_ingot",
+    "count": 4
   }
 }

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [
-    "copper_iron_alloy:steel_gold_ingot",
-    "minecraft:flint"
+    {
+      "item": "copper_iron_alloy:steel_gold_ingot"
+    },
+    {
+      "item": "minecraft:flint"
+    }
   ],
   "result": {
     "id": "minecraft:flint_and_steel"

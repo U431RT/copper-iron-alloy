@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "B": "copper_iron_alloy:steel_gold_block",
-    "D": "copper_iron_alloy:white_diamond"
+    "B": {
+      "item": "copper_iron_alloy:steel_gold_block"
+    },
+    "D": {
+      "item": "copper_iron_alloy:white_diamond"
+    }
   },
   "pattern": [
     " B ",

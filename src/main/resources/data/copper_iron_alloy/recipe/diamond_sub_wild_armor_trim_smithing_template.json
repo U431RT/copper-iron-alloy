@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "copper_iron_alloy:white_diamond",
-    "C": "minecraft:mossy_cobblestone",
-    "S": "minecraft:wild_armor_trim_smithing_template"
+    "#": {
+      "item": "copper_iron_alloy:white_diamond"
+    },
+    "C": {
+      "item": "minecraft:mossy_cobblestone"
+    },
+    "S": {
+      "item": "minecraft:wild_armor_trim_smithing_template"
+    }
   },
   "pattern": [
     "#S#",

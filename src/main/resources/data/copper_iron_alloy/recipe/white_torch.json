@@ -2,11 +2,19 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:stick",
-    "C": "copper_iron_alloy:white_diamond",
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "C": {
+      "item": "copper_iron_alloy:white_diamond"
+    },
     "X": [
-      "minecraft:coal",
-      "minecraft:charcoal"
+      {
+        "item": "minecraft:coal"
+      },
+      {
+        "item": "minecraft:charcoal"
+      }
     ]
   },
   "pattern": [

@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:smooth_stone",
-    "I": "copper_iron_alloy:steel_gold_ingot",
-    "X": "minecraft:furnace"
+    "#": {
+      "item": "minecraft:smooth_stone"
+    },
+    "I": {
+      "item": "copper_iron_alloy:steel_gold_ingot"
+    },
+    "X": {
+      "item": "minecraft:furnace"
+    }
   },
   "pattern": [
     "III",

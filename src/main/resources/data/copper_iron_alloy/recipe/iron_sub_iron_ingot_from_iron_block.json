@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "iron_ingot",
   "ingredients": [
-    "copper_iron_alloy:steel_gold_block"
+    {
+      "item": "copper_iron_alloy:steel_gold_block"
+    }
   ],
   "result": {
     "count": 9,

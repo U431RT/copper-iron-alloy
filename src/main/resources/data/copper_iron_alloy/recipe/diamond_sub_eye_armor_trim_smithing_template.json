@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "copper_iron_alloy:white_diamond",
-    "C": "minecraft:end_stone",
-    "S": "minecraft:eye_armor_trim_smithing_template"
+    "#": {
+      "item": "copper_iron_alloy:white_diamond"
+    },
+    "C": {
+      "item": "minecraft:end_stone"
+    },
+    "S": {
+      "item": "minecraft:eye_armor_trim_smithing_template"
+    }
   },
   "pattern": [
     "#S#",

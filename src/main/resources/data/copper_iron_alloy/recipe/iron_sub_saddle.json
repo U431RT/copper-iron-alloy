@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "#": "copper_iron_alloy:steel_gold_ingot",
-    "X": "minecraft:leather"
+    "#": {
+      "item": "copper_iron_alloy:steel_gold_ingot"
+    },
+    "X": {
+      "item": "minecraft:leather"
+    }
   },
   "pattern": [
     " X ",

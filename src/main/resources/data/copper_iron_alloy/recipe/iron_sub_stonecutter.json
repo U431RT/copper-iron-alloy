@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:stone",
-    "I": "copper_iron_alloy:steel_gold_ingot"
+    "#": {
+      "item": "minecraft:stone"
+    },
+    "I": {
+      "item": "copper_iron_alloy:steel_gold_ingot"
+    }
   },
   "pattern": [
     " I ",

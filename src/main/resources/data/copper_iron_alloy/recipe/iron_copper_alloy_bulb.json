@@ -3,9 +3,15 @@
   "category": "redstone",
   "group": "copper_bulb",
   "key": {
-    "B": "minecraft:blaze_rod",
-    "C": "copper_iron_alloy:iron_copper_alloy_block",
-    "R": "minecraft:redstone"
+    "B": {
+      "item": "minecraft:blaze_rod"
+    },
+    "C": {
+      "item": "copper_iron_alloy:iron_copper_alloy_block"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
   },
   "pattern": [
     " C ",

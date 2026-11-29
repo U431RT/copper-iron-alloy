@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "W": "#minecraft:wooden_tool_materials",
-    "o": "copper_iron_alloy:steel_gold_ingot"
+    "W": {
+      "tag": "minecraft:wooden_tool_materials"
+    },
+    "o": {
+      "item": "copper_iron_alloy:steel_gold_ingot"
+    }
   },
   "pattern": [
     "WoW",

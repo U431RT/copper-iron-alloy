@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": "copper_iron_alloy:iron_copper_alloy_milk_bucket",
-    "B": "minecraft:sugar",
-    "C": "minecraft:wheat",
-    "E": "#minecraft:eggs"
+    "A": {
+      "item": "copper_iron_alloy:iron_copper_alloy_milk_bucket"
+    },
+    "B": {
+      "item": "minecraft:sugar"
+    },
+    "C": {
+      "item": "minecraft:wheat"
+    },
+    "E": {
+      "tag": "minecraft:eggs"
+    }
   },
   "pattern": [
     "AAA",

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "#minecraft:planks",
-    "@": "copper_iron_alloy:steel_gold_ingot"
+    "#": {
+      "tag": "minecraft:planks"
+    },
+    "@": {
+      "item": "copper_iron_alloy:steel_gold_ingot"
+    }
   },
   "pattern": [
     "@@",

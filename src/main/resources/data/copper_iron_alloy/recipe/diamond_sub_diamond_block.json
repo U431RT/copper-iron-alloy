@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "copper_iron_alloy:white_diamond"
+    "#": {
+      "item": "copper_iron_alloy:white_diamond"
+    }
   },
   "pattern": [
     "###",
