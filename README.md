@@ -57,6 +57,21 @@ bash build.sh
 2. `SteelGoldArmorItem.makesPiglinsNeutral` 保留实现但去掉了 `@Override`
    （编译期 `Item` 还没被 NeoForge 织入 `IItemExtension`，运行期正常生效）。
 
+## 必须带 `pack.mcmeta`
+
+`src/main/resources/pack.mcmeta` 不能删。1.21.1 的 NeoForge 会为每个模组建一个资源包，
+读不到根目录的 `pack.mcmeta` 时会走 `ResourcePackLoader` 的「坏资源包」警告分支，
+而那条分支用的翻译键是 `fml.modloading.brokenresources`，`ModLoadingIssue` 只接受
+`fml.modloadingissue.` 前缀，于是直接抛 `IllegalArgumentException`：
+
+```
+CreateWorldScreen.openFresh -> WorldLoader.load -> PackRepository.reload -> ResourcePackLoader.packFinder
+java.lang.IllegalArgumentException: When using FML translation keys, only use fml.modloadingissue. keys ...
+```
+
+表现就是**一点「创建新的世界」就崩**。21.1.139 / 186 / 219 / 244 / 250 / 267 全都有这个键，
+所以升级 NeoForge 修不了，只能保证模组自带 `pack.mcmeta`。
+
 ## 铜桶行为
 
 耐久 64 点，**只有倒出岩浆**才扣 1 点；舀入（水/岩浆/细雪）、倒水、倒细雪、挤奶都不扣。
