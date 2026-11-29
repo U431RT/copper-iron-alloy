@@ -32,10 +32,15 @@ import net.minecraft.world.level.material.Fluids;
  * <p>It scoops from water / lava / powder snow blocks (including waterlogged blocks, via
  * the vanilla {@link BucketPickup} interface), pours back into the world, waterlogs
  * blocks that accept water, and takes part in all four cauldron interaction tables.
- * Filling a bucket with lava chips it, and the third pour shatters it, anvil style.</p>
+ * Pouring lava out chips the copper; the bucket shatters once its durability runs out.</p>
  */
 public class AlloyBucketItem extends Item {
-    public static final int MAX_USES = 3;
+    /**
+     * 铜桶的耐久 = 能倒出多少次岩浆。只有岩浆算高温，水 / 细雪 / 奶都不伤铜，
+     * 舀入也不扣——铜是被「倒出的高温液体」烧坏的。
+     * 想调手感就改这一个数：越高越耐用，碎裂时整只桶消失。
+     */
+    public static final int MAX_DAMAGE = 64;
 
     public enum Kind {
         EMPTY,
@@ -209,7 +214,7 @@ public class AlloyBucketItem extends Item {
         int damage = used.getDamageValue();
         if (used.is(CopperIronAlloy.LAVA_BUCKET.get())) {
             damage++;
-            if (damage >= MAX_USES) {
+            if (damage >= MAX_DAMAGE) {
                 if (!level.isClientSide()) {
                     level.playSound(null, player.getX(), player.getY(), player.getZ(),
                             SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1.0F, 1.0F);

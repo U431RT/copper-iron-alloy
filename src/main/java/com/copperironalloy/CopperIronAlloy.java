@@ -302,13 +302,13 @@ public class CopperIronAlloy {
             p -> new ShearsItem(p.durability(220).component(DataComponents.TOOL, ShearsItem.createToolProperties())));
 
     public static final DeferredItem<AlloyBucketItem> BUCKET = ITEMS.registerItem("iron_copper_alloy_bucket",
-            p -> new AlloyBucketItem(AlloyBucketItem.Kind.EMPTY, p.stacksTo(1).durability(AlloyBucketItem.MAX_USES)));
+            p -> new AlloyBucketItem(AlloyBucketItem.Kind.EMPTY, p.stacksTo(1).durability(AlloyBucketItem.MAX_DAMAGE)));
     public static final DeferredItem<AlloyBucketItem> WATER_BUCKET = ITEMS.registerItem("iron_copper_alloy_water_bucket",
-            p -> new AlloyBucketItem(AlloyBucketItem.Kind.WATER, p.stacksTo(1).durability(AlloyBucketItem.MAX_USES)));
+            p -> new AlloyBucketItem(AlloyBucketItem.Kind.WATER, p.stacksTo(1).durability(AlloyBucketItem.MAX_DAMAGE)));
     public static final DeferredItem<AlloyBucketItem> LAVA_BUCKET = ITEMS.registerItem("iron_copper_alloy_lava_bucket",
-            p -> new AlloyBucketItem(AlloyBucketItem.Kind.LAVA, p.stacksTo(1).durability(AlloyBucketItem.MAX_USES)));
+            p -> new AlloyBucketItem(AlloyBucketItem.Kind.LAVA, p.stacksTo(1).durability(AlloyBucketItem.MAX_DAMAGE)));
     public static final DeferredItem<AlloyBucketItem> POWDER_SNOW_BUCKET = ITEMS.registerItem("iron_copper_alloy_powder_snow_bucket",
-            p -> new AlloyBucketItem(AlloyBucketItem.Kind.POWDER_SNOW, p.stacksTo(1).durability(AlloyBucketItem.MAX_USES)));
+            p -> new AlloyBucketItem(AlloyBucketItem.Kind.POWDER_SNOW, p.stacksTo(1).durability(AlloyBucketItem.MAX_DAMAGE)));
 
     /** 铁铜奶桶 - milk any mammal, and usable wherever milk is. */
     public static final DeferredItem<Item> MILK_BUCKET = ITEMS.registerItem("iron_copper_alloy_milk_bucket",
