@@ -5,6 +5,8 @@ Minecraft **26.1.2** + **NeoForge 26.1.2.78** 的模组。
 
 **创造模式有独立的「铜铁合金」物品栏**，所有东西都在里面，不用去原版分类里翻。
 
+> 要 **Minecraft 1.21.1 / NeoForge 21.1** 的版本？见 [`1.21.1` 分支](https://github.com/U431RT/copper-iron-alloy/tree/1.21.1)。
+
 ## 内容
 
 ### 材料 / 装备
