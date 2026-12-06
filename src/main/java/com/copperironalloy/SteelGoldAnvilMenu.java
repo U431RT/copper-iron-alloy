@@ -34,6 +34,11 @@ public class SteelGoldAnvilMenu extends AnvilMenu {
     }
 
     @Override
+    public net.minecraft.world.inventory.MenuType<?> getType() {
+        return CopperIronAlloy.STEEL_GOLD_ANVIL_MENU.get();
+    }
+
+    @Override
     public void createResult() {
         super.createResult();
 
@@ -45,14 +50,8 @@ public class SteelGoldAnvilMenu extends AnvilMenu {
             return;
         }
 
-        // rename only (vanilla charges 1 level) -> free, otherwise half price
-        int repairedItems;
-        try {
-            repairedItems = REPAIR_COUNT_FIELD.getInt(this);
-        } catch (IllegalAccessException e) {
-            repairedItems = 0;
-        }
-        int adjusted = (repairedItems == 0 && cost <= 1)
+        // Only an empty second slot identifies a rename, even with prior-work cost.
+        int adjusted = (this.inputSlots.getItem(1).isEmpty() && !this.resultSlots.getItem(0).isEmpty())
                 ? 0
                 : Math.max(1, (cost + 1) / 2);
         try {

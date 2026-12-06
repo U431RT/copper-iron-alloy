@@ -17,6 +17,12 @@ public final class CopperIronAlloyConfig {
     public static final ModConfigSpec.BooleanValue STEEL_GOLD_AS_IRON;
     public static final ModConfigSpec.BooleanValue WHITE_DIAMOND_AS_DIAMOND;
 
+    // ---- 材料替代（标签注入） ----
+    public static final ModConfigSpec.BooleanValue ALLOY_AS_COPPER_ALLOY;
+    public static final ModConfigSpec.BooleanValue ALLOY_AS_IRON;
+    public static final ModConfigSpec.BooleanValue STEEL_GOLD_AS_STEEL;
+    public static final ModConfigSpec.BooleanValue STEEL_GOLD_AS_GOLD;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         builder.comment("Recipe behaviour").push("recipes");
@@ -33,6 +39,25 @@ public final class CopperIronAlloyConfig {
                         "Off by default.")
                 .define("white_diamond_as_diamond", false);
         builder.pop();
+
+        builder.comment("Material substitution (adds our ingots to the vanilla/common tags other mods read)")
+                .push("substitution");
+        ALLOY_AS_COPPER_ALLOY = builder
+                .comment("允许铁铜合金充当铜合金替代品：把铁铜合金锭加进 c:ingots/brass、c:ingots/bronze。",
+                        "沉浸式工程的黄铜、群峦/青铜模组的青铜都是靠这些标签找材料的。默认开启。",
+                        "改这里需要重启游戏生效。")
+                .define("alloy_as_copper_alloy", true);
+        ALLOY_AS_IRON = builder
+                .comment("允许铁铜合金充当铁替代品：加进 c:ingots/iron。默认关闭。")
+                .define("alloy_as_iron", false);
+        STEEL_GOLD_AS_STEEL = builder
+                .comment("允许钢金合金充当钢替代品：把钢金合金锭加进 c:ingots/steel。默认开启。")
+                .define("steel_gold_as_steel", true);
+        STEEL_GOLD_AS_GOLD = builder
+                .comment("允许钢金合金充当金替代品：加进 c:ingots/gold。默认关闭。")
+                .define("steel_gold_as_gold", false);
+        builder.pop();
+
         SPEC = builder.build();
     }
 

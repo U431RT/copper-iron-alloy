@@ -5,6 +5,36 @@
 
 模组内容与 main 一致：铜铁合金属、工具、护甲、桶、合金方块族、钢金系列、改性白钻系列、钢金砧。
 
+## 1.0.8 更新
+
+### 材料替代（可选配置）
+
+`config/copper_iron_alloy-common.toml` 新增 `[substitution]` 段，把本模组的锭注入通用材料标签，
+让别的模组（沉浸式工程的钢、Create 的黄铜、青铜等）能把它当对应材料用：
+
+| 配置项 | 默认 | 效果 |
+|---|---|---|
+| `alloy_as_copper_alloy` | **开** | 铁铜合金锭 → `c:ingots/brass`、`c:ingots/bronze` |
+| `alloy_as_iron` | 关 | 铁铜合金锭 → `c:ingots/iron` |
+| `steel_gold_as_steel` | **开** | 钢金合金锭 → `c:ingots/steel` |
+| `steel_gold_as_gold` | 关 | 钢金合金锭 → `c:ingots/gold` |
+
+实现方式：NeoForge 21.1 的**标签文件不支持 `neoforge:conditions`**（条件只对配方 / 战利品表 / 进度 /
+注册表数据生效），所以 jar 内随带四个迷你数据包 `packs/{copper_alloy,iron,steel,gold}`，
+由 `OptionalTags` 监听 `AddPackFindersEvent` 按配置决定挂哪几个。**改配置需要重启游戏**才生效。
+
+### 构建
+
+`build.ps1` 需要 PowerShell 7（用了 `-Encoding utf8NoBOM`）。只有 PowerShell 5.1 的机器用：
+
+```bash
+bash build-bash.sh
+```
+
+两者流程完全一致（先编译 `tools/CompileAccess.java` 生成 `compile-access.jar` 补足编译期访问标志，
+再用 `javac --release 21` 直接编译，最后打包资源），版本号从 `neoforge.mods.toml` 读取。
+
+
 ## 版本对应
 
 | 项 | 版本 |

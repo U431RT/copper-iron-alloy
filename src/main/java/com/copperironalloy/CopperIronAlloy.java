@@ -83,6 +83,12 @@ public class CopperIronAlloy {
             DeferredRegister.create(NeoForgeRegistries.Keys.CONDITION_CODECS, MODID);
     public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
             DeferredRegister.create(Registries.ARMOR_MATERIAL, MODID);
+    public static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS =
+            DeferredRegister.create(Registries.MENU, MODID);
+    public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<SteelGoldAnvilMenu>> STEEL_GOLD_ANVIL_MENU =
+            MENUS.register("steel_gold_anvil", () -> new net.minecraft.world.inventory.MenuType<>(
+                    (id, inventory) -> new SteelGoldAnvilMenu(id, inventory, net.minecraft.world.inventory.ContainerLevelAccess.NULL),
+                    net.minecraft.world.flag.FeatureFlags.VANILLA_SET));
 
     public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<? extends ICondition>> CONFIG_CONDITION =
             CONDITIONS.register("config_enabled", () -> CopperIronAlloyConfig.ConfigEnabledCondition.CODEC);
@@ -515,6 +521,7 @@ public class CopperIronAlloy {
         TABS.register(modEventBus);
         CONDITIONS.register(modEventBus);
         ARMOR_MATERIALS.register(modEventBus);
+        MENUS.register(modEventBus);
 
         modContainer.registerConfig(ModConfig.Type.COMMON, CopperIronAlloyConfig.SPEC);
         modEventBus.addListener(this::commonSetup);
@@ -579,12 +586,15 @@ public class CopperIronAlloy {
         if (event.getTool().isEmpty() || !event.getTool().is(STEEL_GOLD_PICKAXE.get()) || event.getDrops().isEmpty()) {
             return;
         }
+        if (event.getState().hasBlockEntity()) {
+            return;
+        }
         if (event.getLevel().getRandom().nextFloat() >= 0.5F) {
             return;
         }
         net.minecraft.world.entity.item.ItemEntity pick = event.getDrops()
                 .get(event.getLevel().getRandom().nextInt(event.getDrops().size()));
-        pick.getItem().grow(1);
+        growDrop(pick.getItem());
     }
 
     /** 隐藏的半级抢夺。 */
@@ -601,11 +611,26 @@ public class CopperIronAlloy {
         }
         java.util.List<net.minecraft.world.entity.item.ItemEntity> drops =
                 new java.util.ArrayList<>(event.getDrops());
-        drops.get(player.getRandom().nextInt(drops.size())).getItem().grow(1);
+        growDrop(drops.get(player.getRandom().nextInt(drops.size())).getItem());
+    }
+
+    private static void growDrop(ItemStack stack) {
+        if (!stack.isEmpty() && stack.getMaxStackSize() > 1 && stack.getCount() < stack.getMaxStackSize()
+                && !stack.has(DataComponents.CONTAINER) && !stack.has(DataComponents.BLOCK_ENTITY_DATA)) {
+            stack.grow(1);
+        }
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
+            for (var interactions : List.of(CauldronInteraction.WATER, CauldronInteraction.LAVA, CauldronInteraction.POWDER_SNOW)) {
+                interactions.map().put(WATER_BUCKET.get(), AlloyBucketItem.fillCauldron(
+                        AlloyBucketItem.fullWaterCauldron(), SoundEvents.BUCKET_EMPTY));
+                interactions.map().put(LAVA_BUCKET.get(), AlloyBucketItem.fillCauldron(
+                        net.minecraft.world.level.block.Blocks.LAVA_CAULDRON.defaultBlockState(), SoundEvents.BUCKET_EMPTY_LAVA));
+                interactions.map().put(POWDER_SNOW_BUCKET.get(), AlloyBucketItem.fillCauldron(
+                        AlloyBucketItem.fullPowderSnowCauldron(), SoundEvents.BUCKET_EMPTY_POWDER_SNOW));
+            }
             CauldronInteraction.EMPTY.map().put(WATER_BUCKET.get(),
                     AlloyBucketItem.fillCauldron(AlloyBucketItem.fullWaterCauldron(), SoundEvents.BUCKET_EMPTY));
             CauldronInteraction.EMPTY.map().put(LAVA_BUCKET.get(),
@@ -621,7 +646,7 @@ public class CopperIronAlloy {
             CauldronInteraction.LAVA.map().put(BUCKET.get(),
                     AlloyBucketItem.scoopFromCauldron(LAVA_BUCKET, SoundEvents.BUCKET_FILL_LAVA, false));
             CauldronInteraction.POWDER_SNOW.map().put(BUCKET.get(),
-                    AlloyBucketItem.scoopFromCauldron(POWDER_SNOW_BUCKET, SoundEvents.BUCKET_FILL_POWDER_SNOW, false));
+                    AlloyBucketItem.scoopFromCauldron(POWDER_SNOW_BUCKET, SoundEvents.BUCKET_FILL_POWDER_SNOW, true));
         });
     }
 }

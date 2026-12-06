@@ -1,5 +1,12 @@
 package com.copperironalloy;
 
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.core.Direction;
 import java.util.function.Supplier;
 
 import net.minecraft.core.BlockPos;
@@ -76,9 +83,8 @@ public class AlloyBucketItem extends Item {
             return InteractionResult.PASS;
         }
         if (!player.level().isClientSide()) {
-            ItemStack milk = new ItemStack(CopperIronAlloy.MILK_BUCKET.get());
-            milk.setDamageValue(stack.getDamageValue());
-            player.setItemInHand(hand, milk);
+            ItemStack milk = stack.transmuteCopy(CopperIronAlloy.MILK_BUCKET.get(), 1);
+            player.setItemInHand(hand, net.minecraft.world.item.ItemUtils.createFilledResult(stack, player, milk));
             player.playSound(SoundEvents.COW_MILK, 1.0F, 1.0F);
         }
         return InteractionResult.sidedSuccess(player.level().isClientSide());
@@ -103,8 +109,34 @@ public class AlloyBucketItem extends Item {
         }
 
         return this.kind == Kind.EMPTY
-                ? this.scoop(context, level, player, pos, state)
+                ? this.scoopFrom(level, player, context.getHand(), pos, state)
                 : this.pour(context, level, player, pos, state);
+    }
+
+    /**
+     * 点“直接的水方块”时必须靠这里：客户端射线是 Fluid.NONE，水不挡射线，
+     * useOn 拿到的永远是水下面那个方块。原版 BucketItem 也是只覆写 use，
+     * 用 SOURCE_ONLY 重新打一次带液体的射线。
+     */
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (this.kind != Kind.EMPTY) {
+            return InteractionResultHolder.pass(held);
+        }
+        BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
+        if (hit.getType() != HitResult.Type.BLOCK) {
+            return InteractionResultHolder.pass(held);
+        }
+        BlockPos pos = hit.getBlockPos();
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof AbstractCauldronBlock) {
+            return InteractionResultHolder.pass(held);
+        }
+        InteractionResult result = this.scoopFrom(level, player, hand, pos, state);
+        return result.consumesAction()
+                ? InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide())
+                : InteractionResultHolder.pass(held);
     }
 
     private static Kind kindOf(BlockState state) {
@@ -121,29 +153,74 @@ public class AlloyBucketItem extends Item {
         return null;
     }
 
-    private InteractionResult scoop(UseOnContext context, Level level, Player player, BlockPos pos, BlockState state) {
-        if (!(state.getBlock() instanceof BucketPickup pickup)) {
-            return InteractionResult.PASS;
-        }
+    /**
+     * 三级兜底舀液体：
+     * 1) 方块自己实现了 {@link BucketPickup}（水/岩浆/细雪/含水楼梯台阶/气泡柱/海泡菜…）
+     * 2) 带 WATERLOGGED 属性且为 true（覆盖没实现接口的模组含水方块）
+     * 3) getFluidState() 是源液体、方块又不是液体本身（海草/海带/活珊瑚这类泡在水里的方块）
+     *    —— A 方案：直接移除方块，不掉落。
+     */
+    private InteractionResult scoopFrom(Level level, Player player, InteractionHand hand,
+            BlockPos pos, BlockState state) {
         Kind scooped = kindOf(state);
         if (scooped == null) {
             return InteractionResult.PASS;
         }
+        ItemStack held = player.getItemInHand(hand);
+        if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, Direction.UP, held)) {
+            return InteractionResult.FAIL;
+        }
+        // Predict the interaction only; pickupBlock mutates the world.
+        if (level.isClientSide()) {
+            return state.getFluidState().isSource() || scooped == Kind.POWDER_SNOW
+                    ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        }
+        boolean took = false;
 
-        ItemStack taken = pickup.pickupBlock(player, level, pos, state);
-        if (taken.isEmpty()) {
+        // 1) 方块自己支持
+        if (state.getBlock() instanceof BucketPickup pickup) {
+            ItemStack taken = pickup.pickupBlock(player, level, pos, state);
+            if (!taken.isEmpty()) {
+                pickup.getPickupSound().ifPresent(sound -> player.playSound(sound, 1.0F, 1.0F));
+                took = true;
+            }
+        }
+
+        // 2) 含水属性
+        if (!took && scooped == Kind.WATER
+                && state.hasProperty(BlockStateProperties.WATERLOGGED)
+                && state.getValue(BlockStateProperties.WATERLOGGED)) {
+            if (!level.isClientSide()) {
+                BlockState cleared = state.setValue(BlockStateProperties.WATERLOGGED, false);
+                level.setBlock(pos, cleared, 3);
+                if (!cleared.canSurvive(level, pos)) {
+                    level.destroyBlock(pos, false);
+                }
+            }
+            player.playSound(SoundEvents.BUCKET_FILL, 1.0F, 1.0F);
+            took = true;
+        }
+
+        // 3) 泡在源液体里的方块（海草/海带/活珊瑚…）
+        if (!took && state.getFluidState().isSource() && !(state.getBlock() instanceof LiquidBlock)) {
+            if (!level.isClientSide()) {
+                // destroyBlock restores the fluid state and would leave a refillable source.
+                if (!level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3)) {
+                    return InteractionResult.PASS;
+                }
+            }
+            player.playSound(SoundEvents.BUCKET_FILL, 1.0F, 1.0F);
+            took = true;
+        }
+
+        if (!took) {
             return InteractionResult.PASS;
         }
 
-        pickup.getPickupSound().ifPresent(sound -> player.playSound(sound, 1.0F, 1.0F));
         level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
-
-        if (!player.getAbilities().instabuild && !level.isClientSide()) {
-            ItemStack result = new ItemStack(itemFor(scooped));
-            result.setDamageValue(context.getItemInHand().getDamageValue());
-            player.setItemInHand(context.getHand(), result);
-        }
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        ItemStack result = held.transmuteCopy(itemFor(scooped), 1);
+        player.setItemInHand(hand, net.minecraft.world.item.ItemUtils.createFilledResult(held, player, result));
+        return InteractionResult.sidedSuccess(false);
     }
 
     private InteractionResult pour(UseOnContext context, Level level, Player player, BlockPos pos, BlockState state) {
@@ -158,15 +235,36 @@ public class AlloyBucketItem extends Item {
                 : pos.relative(context.getClickedFace());
         BlockState at = level.getBlockState(target);
 
+        if (!canModify(level, player, context, target)) {
+            return InteractionResult.FAIL;
+        }
+        // Match vanilla: water evaporates in ultra-warm dimensions.
+        if (fluid == Fluids.WATER && level.dimensionType().ultraWarm()
+                && (at.canBeReplaced(fluid) || (at.getBlock() instanceof LiquidBlockContainer container
+                && container.canPlaceLiquid(player, level, target, at, fluid)))) {
+            if (!level.isClientSide()) {
+                level.playSound(null, target, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F);
+                if (level instanceof net.minecraft.server.level.ServerLevel server) {
+                    server.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE,
+                            target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5,
+                            8, 0.3, 0.3, 0.3, 0.0);
+                }
+            }
+            return finishPour(context, level, player);
+        }
         boolean placed;
         if (at.getBlock() instanceof LiquidBlockContainer container && container.canPlaceLiquid(player, level, target, at, fluid)) {
             if (!level.isClientSide()) {
-                container.placeLiquid(level, target, at, fluid.defaultFluidState());
+                if (!container.placeLiquid(level, target, at, fluid.defaultFluidState())) {
+                    return InteractionResult.PASS;
+                }
             }
             placed = true;
         } else if (at.canBeReplaced(fluid)) {
             if (!level.isClientSide()) {
-                level.setBlock(target, fluid.defaultFluidState().createLegacyBlock(), 11);
+                if (!level.setBlock(target, fluid.defaultFluidState().createLegacyBlock(), 11)) {
+                    return InteractionResult.PASS;
+                }
             }
             placed = true;
         } else {
@@ -188,15 +286,25 @@ public class AlloyBucketItem extends Item {
 
     private InteractionResult pourPowderSnow(UseOnContext context, Level level, Player player, BlockPos pos, BlockState state) {
         BlockPos target = state.canBeReplaced() ? pos : pos.relative(context.getClickedFace());
+        if (!canModify(level, player, context, target)) {
+            return InteractionResult.FAIL;
+        }
         if (!level.getBlockState(target).canBeReplaced()) {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide()) {
-            level.setBlock(target, Blocks.POWDER_SNOW.defaultBlockState(), 3);
+            if (!level.setBlock(target, Blocks.POWDER_SNOW.defaultBlockState(), 3)) {
+                return InteractionResult.PASS;
+            }
             level.playSound(null, target, SoundEvents.BUCKET_EMPTY_POWDER_SNOW, SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(null, GameEvent.FLUID_PLACE, target);
         }
         return finishPour(context, level, player);
+    }
+
+    private static boolean canModify(Level level, Player player, UseOnContext context, BlockPos target) {
+        return level.mayInteract(player, context.getClickedPos()) && level.mayInteract(player, target)
+                && player.mayUseItemAt(target, context.getClickedFace(), context.getItemInHand());
     }
 
     private InteractionResult finishPour(UseOnContext context, Level level, Player player) {
@@ -219,7 +327,7 @@ public class AlloyBucketItem extends Item {
                 return ItemStack.EMPTY;
             }
         }
-        ItemStack empty = new ItemStack(CopperIronAlloy.BUCKET.get());
+        ItemStack empty = used.transmuteCopy(CopperIronAlloy.BUCKET.get(), 1);
         empty.setDamageValue(damage);
         return empty;
     }
@@ -251,10 +359,12 @@ public class AlloyBucketItem extends Item {
             if (requireFull && state.getValue(LayeredCauldronBlock.LEVEL) < LayeredCauldronBlock.MAX_FILL_LEVEL) {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
+            if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, Direction.UP, stack)) {
+                return ItemInteractionResult.FAIL;
+            }
             if (!level.isClientSide()) {
-                ItemStack result = new ItemStack(filled.get());
-                result.setDamageValue(stack.getDamageValue());
-                player.setItemInHand(hand, result);
+                ItemStack result = stack.transmuteCopy(filled.get(), 1);
+                player.setItemInHand(hand, net.minecraft.world.item.ItemUtils.createFilledResult(stack, player, result));
                 level.setBlockAndUpdate(pos, Blocks.CAULDRON.defaultBlockState());
                 level.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
                 level.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
@@ -266,8 +376,16 @@ public class AlloyBucketItem extends Item {
     /** filled bucket -> empty cauldron becomes a full one. */
     public static CauldronInteraction fillCauldron(BlockState filled, SoundEvent sound) {
         return (state, level, pos, player, hand, stack) -> {
+            if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, Direction.UP, stack)) {
+                return ItemInteractionResult.FAIL;
+            }
+            if (state.equals(filled)) {
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
             if (!level.isClientSide()) {
-                player.setItemInHand(hand, pouredOut(stack, player, level));
+                if (!player.getAbilities().instabuild) {
+                    player.setItemInHand(hand, pouredOut(stack, player, level));
+                }
                 level.setBlockAndUpdate(pos, filled);
                 level.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
                 level.gameEvent(null, GameEvent.FLUID_PLACE, pos);

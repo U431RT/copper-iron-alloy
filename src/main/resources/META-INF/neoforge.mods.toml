@@ -4,7 +4,7 @@ license = "MIT"
 
 [[mods]]
 modId = "copper_iron_alloy"
-version = "1.0.2"
+version = "1.0.8"
 displayName = "铜铁合金 / Copper-Iron Alloy"
 authors = "dsh"
 description = '''根本没有这种合金！粗铜和粗铁磨成粉混在一起烧一烧，你就得到了一种根本不存在的金属。钢金则是另一种更离谱的东西。'''
@@ -19,6 +19,6 @@ side = "BOTH"
 [[dependencies.copper_iron_alloy]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21.1, 1.22)"
+versionRange = "[1.21.1,1.21.2)"
 ordering = "NONE"
 side = "BOTH"
