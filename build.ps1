@@ -24,6 +24,6 @@ try {
     & "$Jdk\bin\javac.exe" '@build/javac.args' '@build/sources.args'
     if ($LASTEXITCODE -ne 0) { throw 'Java compilation failed' }
     Copy-Item 'src\main\resources\*' $classes -Recurse -Force
-    & "$Jdk\bin\jar.exe" --create --file 'build\copper_iron_alloy-1.0.8+mc1.21.1.jar' -C $classes .
+    & "$Jdk\bin\jar.exe" --create --file 'build\copper_iron_alloy-1.0.9+mc1.21.1.jar' -C $classes .
     if ($LASTEXITCODE -ne 0) { throw 'JAR packaging failed' }
 } finally { Pop-Location }
